@@ -1,98 +1,100 @@
-"use client"
+'use client'
 
-import { Article } from "@/components/Article"
-import { EmptyState } from "@/components/EmptyState"
-import { PaginationGroup } from "@/components/PaginationGroup"
-import { SimpleLayout } from "@/components/SimpleLayout"
-import type { ArticleWithSlug } from "@/lib/articles"
-import { getSearchIndex } from "@/lib/search-index"
-import Fuse from "fuse.js"
-import { useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { Article } from '@/components/Article'
+import { EmptyState } from '@/components/EmptyState'
+import { PaginationGroup } from '@/components/PaginationGroup'
+import { SimpleLayout } from '@/components/SimpleLayout'
+import { Badge, BadgeButton } from '@/components/ui/badge'
+import type { ArticleWithSlug } from '@/lib/articles'
+import { capitalize } from '@/lib/word'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useMemo } from 'react'
 
-export default function ClientArticles({ title, intro, category }: {
-    title: string
-    intro: string
-    category: string
+const PAGE_SIZE = 10
 
+export default function ClientArticles({
+  title,
+  intro,
+  articles,
+}: {
+  title: string
+  intro: string
+  articles: ArticleWithSlug[]
 }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
-    const pageSize = 10
+  const tag = searchParams.get('tag')?.trim() || null
+  const rawPage = Number(searchParams.get('page'))
 
-    const searchParams = useSearchParams();
-    const tag = searchParams.get("tag");
-    const page = searchParams.get("page");
-
-    const [fuse, setFuse] = useState<Fuse<ArticleWithSlug> | null>(null)
-    const [query, setQuery] = useState<{ category: string, tags?: string }>({ category })
-    const [articles, setArticles] = useState<ArticleWithSlug[]>([])
-    const [articlesPage, setArticlesPage] = useState<ArticleWithSlug[]>([])
-    const [currentPage, setCurrentPage] = useState(Number(page) || 1)
-    const [totalPages, setTotalPages] = useState(1)
-
-    useEffect(() => {
-        getSearchIndex()
-            .then(docs => {
-                const fuseInstance = new Fuse<ArticleWithSlug>(docs, {
-                    keys: ["category", "tags"],
-                    threshold: 0,
-                    sortFn: (a, b) => {
-                        if (a.item.date > b.item.date) return 1
-                        if (a.item.date < b.item.date) return -1
-                        return 0
-                    }
-                })
-                setFuse(fuseInstance)
-            })
-    }, [])
-
-    useEffect(() => {
-        if (fuse) {
-            const r = fuse.search(query)
-            const articles = r.map(i => i.item)
-            setTotalPages(Math.ceil(articles.length / pageSize))
-            setArticles(articles)
-        }
-    }, [query, fuse])
-
-    useEffect(() => {
-        setArticlesPage(articles.slice((currentPage - 1) * pageSize, currentPage * pageSize))
-    }, [articles, currentPage])
-
-    useEffect(() => {
-        setQuery(prev => {
-            const next = { ...prev }
-            if (tag) {
-                next.tags = tag
-            } else {
-                delete next.tags
-            }
-            return next
-        })
-    }, [tag])
-
-
-    return (
-        <SimpleLayout
-            title={title}
-            intro={intro}
-        >
-            <div className="flex flex-col min-h-[60vh]">
-                <div className="flex-1">
-                    <div className="flex max-w-3xl flex-col space-y-16  md:border-l md:border-zinc-100 md:pl-6 md:dark:border-zinc-700/40">
-                        {articlesPage.length > 0 ? (
-                            articlesPage.map((article) => (
-                                <Article key={article.slug} article={article} />
-                            ))
-                        ) : (
-                            <EmptyState />
-                        )}
-                    </div>
-                </div>
-                <div className="Sticky bottom-0 mt-6">
-                    <PaginationGroup currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
-                </div>
-            </div>
-        </SimpleLayout>
+  const filteredArticles = useMemo(() => {
+    if (!tag) return articles
+    const normalizedTag = tag.toLowerCase()
+    return articles.filter((article) =>
+      article.tags?.some((t) => t.toLowerCase() === normalizedTag),
     )
+  }, [articles, tag])
+
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE))
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1
+      ? Math.min(Math.floor(rawPage), totalPages)
+      : 1
+
+  const articlesPage = useMemo(
+    () =>
+      filteredArticles.slice(
+        (currentPage - 1) * PAGE_SIZE,
+        currentPage * PAGE_SIZE,
+      ),
+    [filteredArticles, currentPage],
+  )
+
+  function handlePageChange(nextPage: number) {
+    const params = new URLSearchParams(searchParams.toString())
+    if (nextPage <= 1) {
+      params.delete('page')
+    } else {
+      params.set('page', String(nextPage))
+    }
+    const query = params.toString()
+    router.push(query ? `${pathname}?${query}` : pathname)
+  }
+
+  return (
+    <SimpleLayout title={title} intro={intro}>
+      <div className="flex min-h-[60vh] flex-col">
+        {tag && (
+          <div className="mb-8 flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
+            <span>当前标签:</span>
+            <Badge color="lime">{capitalize(tag)}</Badge>
+            <BadgeButton href={pathname} color="zinc">
+              清除筛选
+            </BadgeButton>
+          </div>
+        )}
+        <div className="flex-1">
+          <div className="flex max-w-3xl flex-col space-y-16 md:border-l md:border-zinc-100 md:pl-6 md:dark:border-zinc-700/40">
+            {articlesPage.length > 0 ? (
+              articlesPage.map((article) => (
+                <Article key={article.slug} article={article} />
+              ))
+            ) : (
+              <EmptyState />
+            )}
+          </div>
+        </div>
+        {totalPages > 1 && (
+          <div className="mt-6">
+            <PaginationGroup
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </div>
+        )}
+      </div>
+    </SimpleLayout>
+  )
 }

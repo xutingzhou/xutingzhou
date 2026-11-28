@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { createArticleMetadata } from '@/lib/articles'
 import Image from 'next/image'
 import learnFlutterBloc0 from './learn-flutter-bloc_0.png'
 import learnFlutterBloc1 from './learn-flutter-bloc_1.png'
@@ -11,10 +12,7 @@ export const article = {
   tags: ['Flutter', 'BLOC'],
 }
 
-export const metadata = {
-  title: article.title,
-  description: article.description,
-}
+export const metadata = createArticleMetadata(article, 'articles/learn-flutter-bloc')
 
 export default (props) => <ArticleLayout article={article} {...props} />
 
@@ -48,11 +46,11 @@ export default (props) => <ArticleLayout article={article} {...props} />
 
 ### [Cubit](https://bloclibrary.dev/#/zh-cn/coreconcepts?id=cubit)
 
-<Image src={learnFlutterBloc0} alt="" />
+<Image src={learnFlutterBloc0} alt="Flutter Cubit 状态管理架构流程示意图" />
 
 ### [Bloc](https://bloclibrary.dev/#/zh-cn/coreconcepts?id=bloc)
 
-<Image src={learnFlutterBloc1} alt="" />
+<Image src={learnFlutterBloc1} alt="Flutter Bloc 事件与状态管理架构流程示意图" />
 
 ### Cubit vs. Bloc
 

@@ -1,41 +1,58 @@
-import Link from 'next/link'
 import { Tooltip } from './ui/tooltip'
 
 export function SocialLinkWithText({
-    href,
-    children,
-    icon: Icon,
+  href,
+  children,
+  icon: Icon,
 }: {
-    href: string
-    icon: React.ComponentType<{ className?: string }>
-    children: React.ReactNode
+  href: string
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  children: React.ReactNode
 }) {
-    return (
-        <Link
-            href={href}
-            target="_blank"
-            className="group flex text-sm font-medium"
-        >
-            <Icon className="h-6 w-6 flex-none transition group-hover:fill-zinc-300 dark:group-hover:fill-zinc-500" />
-            <span className="ml-4">{children}</span>
-        </Link>
-    )
+  const isExternal = href.startsWith('http')
+
+  return (
+    <a
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      className="group flex text-sm font-medium"
+    >
+      <Icon
+        aria-hidden
+        className="h-6 w-6 flex-none transition group-hover:fill-zinc-300 dark:group-hover:fill-zinc-500"
+      />
+      <span className="ml-4">{children}</span>
+    </a>
+  )
 }
 
 export function SocialLink({
-    icon: Icon,
-    tooltip,
-    ...props
-}: React.ComponentPropsWithoutRef<typeof Link> & {
-    icon: React.ComponentType<{ className?: string }>
-    tooltip: string
+  icon: Icon,
+  tooltip,
+  href,
+  ...props
+}: React.ComponentPropsWithoutRef<'a'> & {
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  tooltip: string
+  href: string
 }) {
-    return (
-        <Tooltip tooltip={tooltip}>
-            <Link className="group -m-1 p-1" target="_blank" {...props}>
-                <Icon className="h-6 w-6 transition group-hover:fill-zinc-300 dark:group-hover:fill-zinc-500" />
-            </Link>
-        </Tooltip>
+  const isExternal = href.startsWith('http')
 
-    )
+  return (
+    <Tooltip tooltip={tooltip}>
+      <a
+        href={href}
+        className="group -m-1 inline-block p-1"
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+        {...props}
+      >
+        <Icon
+          aria-hidden
+          className="h-6 w-6 transition group-hover:fill-zinc-300 dark:group-hover:fill-zinc-500"
+        />
+      </a>
+    </Tooltip>
+  )
 }

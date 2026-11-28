@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { createArticleMetadata } from '@/lib/articles'
 
 export const article = {
   author: 'Jimmy Xu',
@@ -8,10 +9,7 @@ export const article = {
   tags: ['Expo', 'WSL', 'Development'],
 }
 
-export const metadata = {
-  title: article.title,
-  description: article.description,
-}
+export const metadata = createArticleMetadata(article, 'articles/set-up-expo-environment-in-wsl')
 
 export default (props) => <ArticleLayout article={article} {...props} />
 

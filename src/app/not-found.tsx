@@ -1,5 +1,15 @@
 import { Container } from '@/components/Container'
 import { Button } from '@/components/ui/button'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Page not found',
+  description: 'Sorry, we couldn’t find the page you’re looking for.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+}
 
 export default function NotFound() {
   return (

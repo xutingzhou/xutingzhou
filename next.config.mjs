@@ -1,14 +1,20 @@
-import remarkGfm from "remark-gfm";
-import rehypePrism from "rehype-prism-plus";
+import remarkGfm from 'remark-gfm'
+import rehypePrism from 'rehype-prism-plus'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: {},
-  pageExtensions: ["js", "jsx", "ts", "tsx", "mdx"],
+  pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'mdx'],
+  compress: true,
+  poweredByHeader: false,
+
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
 
   experimental: {
     mdxRs: false,
-    optimizePackageImports: ["@phosphor-icons/react"],
+    optimizePackageImports: ['@phosphor-icons/react'],
   },
 
   webpack(config) {
@@ -16,17 +22,17 @@ const nextConfig = {
       test: /\.mdx?$/,
       use: [
         {
-          loader: "@mdx-js/loader",
+          loader: '@mdx-js/loader',
           options: {
             remarkPlugins: [[remarkGfm, {}]],
             rehypePlugins: [[rehypePrism, {}]],
           },
         },
       ],
-    });
+    })
 
-    return config;
+    return config
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

@@ -81,7 +81,7 @@ export function PaginationPage({
 
 export function PaginationGap({
     className,
-    children = <>&hellip</>,
+    children = <>&hellip;</>,
     ...props
 }: React.ComponentPropsWithoutRef<'span'>) {
     return (

@@ -1,8 +1,9 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { createArticleMetadata } from '@/lib/articles'
 import Image from 'next/image'
 import routerSidePacketCapture00 from './router-side-packet-capture-0.jpg'
 import routerSidePacketCapture01 from './router-side-packet-capture-1.jpg'
-import routerSidePacketCapture02 from './router-side-packet-capture-1.jpg'
+import routerSidePacketCapture02 from './router-side-packet-capture-2.jpg'
 
 export const article = {
   author: 'Jimmy Xu',
@@ -12,10 +13,7 @@ export const article = {
   tags: ['Capture', 'Network'],
 }
 
-export const metadata = {
-  title: article.title,
-  description: article.description,
-}
+export const metadata = createArticleMetadata(article, 'articles/router-side-packet-capture')
 
 export default (props) => <ArticleLayout article={article} {...props} />
 
@@ -42,7 +40,7 @@ export default (props) => <ArticleLayout article={article} {...props} />
 
 插入 U 盘：建议格式化为 Ext4（推荐）。
 
-<Image src={routerSidePacketCapture00} alt="" />
+<Image src={routerSidePacketCapture00} alt="在梅林固件路由器中挂载 Ext4 格式 U 盘" />
 
 进入 SSH 执行 amtm：梅林固件内置了 amtm（终端管理菜单），这是安装 Entware 最简单的方法。
 
@@ -55,7 +53,7 @@ amtm
 - 按照提示选择你的 U 盘分区进行安装。
 - 安装完成后，系统会自动配置好路径，此时 opkg 命令就可用了。
 
-<Image src={routerSidePacketCapture01} alt="" />1
+<Image src={routerSidePacketCapture01} alt="使用 amtm 菜单安装 Entware 环境" />
 
 ### 2. 安装 tcpdump
 
@@ -66,7 +64,7 @@ opkg install tcpdump
 
 **注意：安装后的路径通常在 /opt/sbin/tcpdump。**
 
-<Image src={routerSidePacketCapture02} alt="" />1
+<Image src={routerSidePacketCapture02} alt="通过 opkg 安装 tcpdump 抓包工具" />
 
 ### 3. 配置 Wireshark SSHdump
 

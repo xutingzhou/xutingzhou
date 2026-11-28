@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { createArticleMetadata } from '@/lib/articles'
 
 export const article = {
   author: 'Jimmy Xu',
@@ -8,10 +9,7 @@ export const article = {
   tags: ['Flutter', 'Google', 'Machine Learning'],
 }
 
-export const metadata = {
-  title: article.title,
-  description: article.description,
-}
+export const metadata = createArticleMetadata(article, 'articles/google-ml-kit')
 
 export default (props) => <ArticleLayout article={article} {...props} />
 

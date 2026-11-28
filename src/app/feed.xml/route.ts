@@ -1,70 +1,68 @@
-import assert from 'assert'
-import * as cheerio from 'cheerio'
+import { getArticleHref } from '@/lib/articles'
+import { getAllArticles } from '@/lib/articles.server'
+import {
+  SITE_AUTHOR,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '@/lib/site'
 import { Feed } from 'feed'
 
-export async function GET(req: Request) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+export const dynamic = 'force-static'
 
-  if (!siteUrl) {
-    throw Error('Missing NEXT_PUBLIC_SITE_URL environment variable')
-  }
+export function GET() {
+  const articles = getAllArticles()
+  const updated = articles[0]?.date
+    ? new Date(`${articles[0].date}T00:00:00.000Z`)
+    : new Date()
 
   const author = {
-    name: 'Spencer Sharp',
-    email: 'spencer@planetaria.tech',
+    name: SITE_AUTHOR.name,
+    email: SITE_AUTHOR.email,
+    link: SITE_URL,
   }
 
   const feed = new Feed({
-    title: author.name,
-    description: 'Your blog description',
-    author,
-    id: siteUrl,
-    link: siteUrl,
-    image: `${siteUrl}/favicon.ico`,
-    favicon: `${siteUrl}/favicon.ico`,
-    copyright: `All rights reserved ${new Date().getFullYear()}`,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    id: SITE_URL,
+    link: SITE_URL,
+    language: 'zh-CN',
+    image: absoluteUrl('/opengraph-image'),
+    favicon: absoluteUrl('/favicon.ico'),
+    copyright: `All rights reserved ${new Date().getFullYear()}, ${SITE_AUTHOR.name}`,
+    updated,
     feedLinks: {
-      rss2: `${siteUrl}/feed.xml`,
+      rss2: absoluteUrl('/feed.xml'),
     },
+    author,
   })
 
-  const articleIds = require
-    .context('../articles', true, /\/page\.mdx$/)
-    .keys()
-    .filter((key) => key.startsWith('./'))
-    .map((key) => key.slice(2).replace(/\/page\.mdx$/, ''))
-
-  for (const id of articleIds) {
-    const url = String(new URL(`/articles/${id}`, req.url))
-    const html = await (await fetch(url)).text()
-    const $ = cheerio.load(html)
-
-    const publicUrl = `${siteUrl}/articles/${id}`
-    const article = $('article').first()
-    const title = article.find('h1').first().text()
-    const date = article.find('time').first().attr('datetime')
-    const content = article.find('[data-mdx-content]').first().html()
-
-    assert(typeof title === 'string')
-    assert(typeof date === 'string')
-    assert(typeof content === 'string')
-
+  for (const article of articles) {
+    const url = absoluteUrl(getArticleHref(article.slug))
     feed.addItem({
-      title,
-      id: publicUrl,
-      link: publicUrl,
-      content,
-      author: [author],
-      contributor: [author],
-      date: new Date(date),
+      title: article.title,
+      id: url,
+      link: url,
+      description: article.description,
+      author: [
+        {
+          name: article.author || SITE_AUTHOR.name,
+          email: SITE_AUTHOR.email,
+          link: SITE_URL,
+        },
+      ],
+      date: new Date(`${article.date}T00:00:00.000Z`),
+      category: (article.tags ?? []).map((tag) => ({ name: tag })),
     })
   }
 
   return new Response(feed.rss2(), {
     status: 200,
     headers: {
-      'content-type': 'application/xml',
-      'cache-control': 's-maxage=31556952',
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': 'public, max-age=3600, s-maxage=86400',
     },
   })
 }

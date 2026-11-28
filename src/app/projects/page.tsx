@@ -2,60 +2,81 @@ import { Card } from '@/components/Card'
 import { SimpleLayout } from '@/components/SimpleLayout'
 import goholidaytoday from '@/images/logos/goholidaytoday.png'
 import lightops from '@/images/logos/lightops.png'
-import { LinkIcon } from '@phosphor-icons/react/dist/ssr'
+import { SITE_NAME } from '@/lib/site'
+import { LinkIcon } from '@phosphor-icons/react/ssr'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 
 const projects = [
-    {
-        name: 'Go Holiday Today',
-        description:
-            '让每一段旅程，都值得被铭记。',
-        link: { href: 'https://www.goholidaytoday.com/', label: 'goholidaytoday.com' },
-        logo: goholidaytoday,
+  {
+    name: 'Go Holiday Today',
+    description: '让每一段旅程，都值得被铭记。',
+    link: {
+      href: 'https://www.goholidaytoday.com/',
+      label: 'goholidaytoday.com',
     },
-    {
-        name: '智慧路灯运维平台',
-        description:
-            '让城市照明运维更简单、更智能',
-        link: { href: 'https://www.hyxjz.cn/', label: 'hyxjz.cn' },
-        logo: lightops,
-    },
+    logo: goholidaytoday,
+  },
+  {
+    name: '智慧路灯运维平台',
+    description: '让城市照明运维更简单、更智能',
+    link: { href: 'https://www.hyxjz.cn/', label: 'hyxjz.cn' },
+    logo: lightops,
+  },
 ]
 
+const title = 'Projects'
+const description = '许汀洲开发与参与的个人作品与软件项目展示。'
+
 export const metadata: Metadata = {
-    title: 'Projects',
-    description: '我的一些作品',
+  title,
+  description,
+  alternates: {
+    canonical: '/projects',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: `${title} - ${SITE_NAME}`,
+    description,
+    url: '/projects',
+  },
 }
 
 export default function Projects() {
-    return (
-        <SimpleLayout
-            title="我的一些作品"
-            intro="Some do it out of interest, some for fun, and some for money."
-        >
-            <div className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project) => (
-                    <Card as="li" key={project.name}>
-                        <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md ring-1 shadow-zinc-800/5 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
-                            <Image
-                                src={project.logo}
-                                alt=""
-                                className="h-8 w-8"
-                                unoptimized
-                            />
-                        </div>
-                        <h2 className="mt-6 text-base font-semibold text-zinc-800 dark:text-zinc-100">
-                            <Card.Link href={project.link.href} target="_blank">{project.name}</Card.Link>
-                        </h2>
-                        <Card.Description>{project.description}</Card.Description>
-                        <p className="relative z-10 mt-6 flex text-sm font-medium text-zinc-400 transition group-hover:text-teal-500 dark:text-zinc-200">
-                            <LinkIcon className="h-6 w-6 flex-none" />
-                            <span className="ml-2">{project.link.label}</span>
-                        </p>
-                    </Card>
-                ))}
+  return (
+    <SimpleLayout
+      title="我的一些作品"
+      intro="Some do it out of interest, some for fun, and some for money."
+    >
+      <ul className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => (
+          <Card as="li" key={project.name}>
+            <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md ring-1 shadow-zinc-800/5 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
+              <Image
+                src={project.logo}
+                alt={`${project.name} logo`}
+                sizes="2rem"
+                className="h-8 w-8 object-contain"
+              />
             </div>
-        </SimpleLayout>
-    )
+            <h2 className="mt-6 text-base font-semibold text-zinc-800 dark:text-zinc-100">
+              <Card.Link
+                href={project.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {project.name}
+              </Card.Link>
+            </h2>
+            <Card.Description>{project.description}</Card.Description>
+            <p className="relative z-10 mt-6 flex text-sm font-medium text-zinc-400 transition group-hover:text-teal-500 dark:text-zinc-200">
+              <LinkIcon aria-hidden="true" className="h-6 w-6 flex-none" />
+              <span className="ml-2">{project.link.label}</span>
+            </p>
+          </Card>
+        ))}
+      </ul>
+    </SimpleLayout>
+  )
 }

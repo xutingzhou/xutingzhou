@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { createArticleMetadata } from '@/lib/articles'
 import { YouTubeLite } from '@/components/YouTubeLite'
 
 export const article = {
@@ -9,10 +10,7 @@ export const article = {
   tags: ['Video', 'Linux', 'PC Building'],
 }
 
-export const metadata = {
-  title: article.title,
-  description: article.description,
-}
+export const metadata = createArticleMetadata(article, 'life/building-the-perfect-linux-pc')
 
 export default (props) => <ArticleLayout article={article} {...props} />
 
