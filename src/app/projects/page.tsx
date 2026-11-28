@@ -1,7 +1,8 @@
 import { Card } from '@/components/Card'
 import { SimpleLayout } from '@/components/SimpleLayout'
-import goholidaytoday from '@/images/logos/goholidaytoday.png'
+import autoa from '@/images/logos/autoa.png'
 import lightops from '@/images/logos/lightops.png'
+import eightXlStudio from '@/images/logos/8xlstudio.webp'
 import { SITE_NAME } from '@/lib/site'
 import { LinkIcon } from '@phosphor-icons/react/ssr'
 import type { Metadata } from 'next'
@@ -9,24 +10,36 @@ import Image from 'next/image'
 
 const projects = [
   {
-    name: 'Go Holiday Today',
-    description: '让每一段旅程，都值得被铭记。',
+    name: 'AutoA 凹凸阿',
+    description: '一个资源站',
     link: {
-      href: 'https://www.goholidaytoday.com/',
-      label: 'goholidaytoday.com',
+      href: 'https://www.autoa.cc',
+      label: 'autoa.cc',
     },
-    logo: goholidaytoday,
+    logo: autoa,
   },
   {
     name: '智慧路灯运维平台',
     description: '让城市照明运维更简单、更智能',
-    link: { href: 'https://www.hyxjz.cn/', label: 'hyxjz.cn' },
+    link: {
+      href: 'https://www.hyxjz.cn/',
+      label: 'hyxjz.cn'
+    },
     logo: lightops,
+  },
+  {
+    name: '8xl Studio 超大码工作室',
+    description: '准备中',
+    link: {
+      href: 'https://www.8xlstudio.com/',
+      label: '8xlstudio.com'
+    },
+    logo: eightXlStudio,
   },
 ]
 
 const title = 'Projects'
-const description = '许汀洲开发与参与的个人作品与软件项目展示。'
+const description = '开发与参与的个人作品与软件项目展示。'
 
 export const metadata: Metadata = {
   title,
