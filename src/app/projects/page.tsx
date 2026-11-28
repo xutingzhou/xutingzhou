@@ -13,8 +13,8 @@ const projects = [
     name: 'AutoA 凹凸阿',
     description: '一个资源站',
     link: {
-      href: 'https://www.autoa.cc',
-      label: 'autoa.cc',
+      href: 'https://www.autoa.com',
+      label: 'autoa.com',
     },
     logo: autoa,
   },
