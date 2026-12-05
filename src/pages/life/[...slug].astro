@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content'
+import ArticleLayout from '@/layouts/ArticleLayout.astro'
+import { type PostLink, getPostsByCategory } from '@/lib/content'
+
+export async function getStaticPaths() {
+  const posts = await getPostsByCategory('life')
+  return posts.map((post, index) => {
+    const newer = index > 0 ? posts[index - 1] : undefined
+    const older = index < posts.length - 1 ? posts[index + 1] : undefined
+    const prevPost: PostLink | undefined = older
+      ? { title: older.title, href: older.href, dateStr: older.dateStr }
+      : undefined
+    const nextPost: PostLink | undefined = newer
+      ? { title: newer.title, href: newer.href, dateStr: newer.dateStr }
+      : undefined
+    return {
+      params: { slug: post.id },
+      props: { post, prevPost, nextPost },
+    }
+  })
+}
+
+const { post, prevPost, nextPost } = Astro.props
+const { Content } = await render(post.entry)
+---
+
+<ArticleLayout
+  title={post.title}
+  description={post.description}
+  author={post.author}
+  date={post.date}
+  dateStr={post.dateStr}
+  tags={post.tags}
+  category="life"
+  href={post.href}
+  readingStats={post.readingStats}
+  prevPost={prevPost}
+  nextPost={nextPost}
+  weightData={post.entry.data.weightData}
+>
+  <Content />
+</ArticleLayout>

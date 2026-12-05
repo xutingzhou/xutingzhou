@@ -1,0 +1,221 @@
+---
+interface WeightPoint {
+  day: number
+  weight: number
+}
+
+interface Props {
+  data: WeightPoint[]
+}
+
+const { data } = Astro.props
+
+const width = 640
+const height = 280
+const pad = { top: 24, right: 24, bottom: 44, left: 54 }
+const innerW = width - pad.left - pad.right
+const innerH = height - pad.top - pad.bottom
+
+const weights = data.map((d) => d.weight)
+const minW = Math.floor(Math.min(...weights) - 0.5)
+const maxW = Math.ceil(Math.max(...weights) + 0.5)
+const minDay = data[0]?.day ?? 1
+const maxDay = data[data.length - 1]?.day ?? 1
+
+const xPos = (day: number) =>
+  pad.left +
+  (maxDay === minDay ? 0 : ((day - minDay) / (maxDay - minDay)) * innerW)
+const yPos = (w: number) =>
+  pad.top + (1 - (w - minW) / (maxW - minW || 1)) * innerH
+
+const points = data.map((d) => ({
+  day: d.day,
+  weight: d.weight,
+  x: Number(xPos(d.day).toFixed(2)),
+  y: Number(yPos(d.weight).toFixed(2)),
+}))
+
+// Smooth Catmull-Rom to cubic Bezier path
+function buildSmoothPath(pts: typeof points): string {
+  if (pts.length === 0) return ''
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`
+  let d = `M ${pts[0].x} ${pts[0].y}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[Math.min(pts.length - 1, i + 2)]
+    const cp1x = p1.x + (p2.x - p0.x) / 6
+    const cp1y = p1.y + (p2.y - p0.y) / 6
+    const cp2x = p2.x - (p3.x - p1.x) / 6
+    const cp2y = p2.y - (p3.y - p1.y) / 6
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x} ${p2.y}`
+  }
+  return d
+}
+
+const linePath = buildSmoothPath(points)
+const areaPath =
+  points.length > 0
+    ? `${linePath} L ${points[points.length - 1].x} ${pad.top + innerH} L ${points[0].x} ${pad.top + innerH} Z`
+    : ''
+
+const yTicks: number[] = []
+for (let v = minW; v <= maxW; v += 1) {
+  yTicks.push(v)
+}
+
+const xTicks = points.filter((_, idx) => idx % 2 === 0 || idx === points.length - 1)
+const firstWeight = data[0]?.weight ?? 0
+const lastWeight = data[data.length - 1]?.weight ?? 0
+const diff = (lastWeight - firstWeight).toFixed(1)
+---
+
+<figure class="not-prose my-8 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 text-sm">
+    <span class="font-semibold text-zinc-800 dark:text-zinc-100">
+      Jimmy 体重记录 ({firstWeight} kg → {lastWeight} kg)
+    </span>
+    <span class="font-medium text-teal-600 dark:text-teal-400">
+      {Number(diff) <= 0 ? diff : `+${diff}`} kg / {data.length} 天
+    </span>
+  </div>
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    class="h-auto w-full overflow-visible"
+    role="img"
+    aria-labelledby="weight-chart-title"
+  >
+    <title id="weight-chart-title">
+      体重变化趋势图：从第 {minDay} 天 {firstWeight} 公斤变化至第 {maxDay} 天 {lastWeight} 公斤
+    </title>
+    <defs>
+      <linearGradient id="weight-area-gradient" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(20 184 166)" stop-opacity="0.24" />
+        <stop offset="100%" stop-color="rgb(20 184 166)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    {
+      yTicks.map((tick) => {
+        const y = yPos(tick)
+        return (
+          <g>
+            <line
+              x1={pad.left}
+              y1={y}
+              x2={width - pad.right}
+              y2={y}
+              class="stroke-zinc-200 dark:stroke-zinc-800"
+              stroke-dasharray="3 3"
+            />
+            <text
+              x={pad.left - 10}
+              y={y + 4}
+              text-anchor="end"
+              class="fill-zinc-500 text-[11px] dark:fill-zinc-400"
+            >
+              {tick}
+            </text>
+          </g>
+        )
+      })
+    }
+
+    {
+      xTicks.map((pt) => (
+        <text
+          x={pt.x}
+          y={height - pad.bottom + 18}
+          text-anchor="middle"
+          class="fill-zinc-500 text-[11px] dark:fill-zinc-400"
+        >
+          D{pt.day}
+        </text>
+      ))
+    }
+
+    <text
+      x={pad.left + innerW / 2}
+      y={height - 6}
+      text-anchor="middle"
+      class="fill-zinc-500 text-xs font-medium dark:fill-zinc-400"
+    >
+      Days
+    </text>
+    <text
+      x={14}
+      y={pad.top + innerH / 2}
+      text-anchor="middle"
+      transform={`rotate(-90 14 ${pad.top + innerH / 2})`}
+      class="fill-zinc-500 text-xs font-medium dark:fill-zinc-400"
+    >
+      Weight (kg)
+    </text>
+
+    <path d={areaPath} fill="url(#weight-area-gradient)" />
+    <path
+      d={linePath}
+      fill="none"
+      class="stroke-teal-500 dark:stroke-teal-400"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    {
+      points.map((pt) => (
+        <circle
+          cx={pt.x}
+          cy={pt.y}
+          r="3.5"
+          class="fill-white stroke-teal-500 dark:fill-zinc-900 dark:stroke-teal-400"
+          stroke-width="2"
+        >
+          <title>
+            Day {pt.day}: {pt.weight} kg
+          </title>
+        </circle>
+      ))
+    }
+  </svg>
+
+  <details class="mt-4 border-t border-zinc-200/80 pt-3 text-sm dark:border-zinc-800">
+    <summary class="cursor-pointer font-medium text-zinc-600 transition hover:text-teal-600 dark:text-zinc-400 dark:hover:text-teal-400">
+      查看详细体重数据表
+    </summary>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-left text-xs text-zinc-600 dark:text-zinc-300">
+        <caption class="sr-only">每日体重记录明细表</caption>
+        <thead class="border-b border-zinc-200 text-zinc-800 dark:border-zinc-700 dark:text-zinc-100">
+          <tr>
+            <th scope="col" class="py-1.5 pr-4 font-semibold">天数</th>
+            <th scope="col" class="py-1.5 pr-4 font-semibold">体重 (kg)</th>
+            <th scope="col" class="py-1.5 font-semibold">较前一日变化</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+          {
+            data.map((row, idx) => {
+              const delta =
+                idx === 0 ? null : Number((row.weight - data[idx - 1].weight).toFixed(1))
+              return (
+                <tr>
+                  <td class="py-1.5 pr-4">Day {row.day}</td>
+                  <td class="py-1.5 pr-4 font-medium">{row.weight.toFixed(1)}</td>
+                  <td class="py-1.5">
+                    {delta === null
+                      ? '—'
+                      : delta === 0
+                        ? '0.0 kg'
+                        : `${delta > 0 ? '+' : ''}${delta.toFixed(1)} kg`}
+                  </td>
+                </tr>
+              )
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

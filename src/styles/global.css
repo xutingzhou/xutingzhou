@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+@config '../../typography.ts';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-departure: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.5rem;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8rem;
+  --text-9xl--line-height: 1;
+}
+
+/* Native browser UI theming (scrollbars, form controls, canvas) */
+:root {
+  color-scheme: light dark;
+  accent-color: var(--color-teal-500);
+}
+
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+  accent-color: var(--color-teal-400);
+}
+
+/* Accessible skip-to-content link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background-color: var(--color-zinc-900);
+  color: #ffffff;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.15);
+}
+
+:root.dark .skip-link {
+  background-color: var(--color-zinc-100);
+  color: var(--color-zinc-900);
+}
+
+.skip-link:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* High-contrast keyboard focus indicator */
+:where(a:any-link, button, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+/* Native modal dialog scroll containment (prevents scroll chaining to page behind) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Shiki code blocks integrate with prose styling & keep dark scrollbars */
+.prose pre.astro-code {
+  color-scheme: dark;
+  background-color: var(--tw-prose-pre-bg) !important;
+}
+
+/* Code block wrapper with copy button */
+.code-block-wrapper {
+  position: relative;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background-color: rgb(24 24 27 / 0.85);
+  color: var(--color-zinc-300);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.code-copy-btn:hover {
+  border-color: rgb(45 212 191 / 0.5);
+  color: #ffffff;
+}
+
+.code-copy-btn[data-copied='true'] {
+  border-color: rgb(45 212 191 / 0.6);
+  color: var(--color-teal-300);
+}
+
+/* Prevent wide Markdown tables from causing page-level horizontal overflow */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Empty state CSS animations */
+@keyframes empty-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes empty-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.empty-state-float {
+  animation: empty-float 2.5s ease-in-out infinite;
+}
+
+.empty-state-lid-left {
+  transform-box: fill-box;
+  transform-origin: 40% 100%;
+  transform: rotate(-25deg);
+}
+
+.empty-state-lid-right {
+  transform-box: fill-box;
+  transform-origin: 60% 100%;
+  transform: rotate(25deg);
+}
+
+.empty-state-spark {
+  animation: empty-spark 1.4s ease-in-out infinite;
+}
+
+.empty-state-spark-1 {
+  animation-delay: 0.2s;
+}
+
+.empty-state-spark-2 {
+  animation-delay: 0.4s;
+}
+
+.empty-state-spark-3 {
+  animation-delay: 0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state-float,
+  .empty-state-spark {
+    animation: none;
+  }
+}

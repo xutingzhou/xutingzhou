@@ -1,0 +1,76 @@
+---
+interface Props {
+  message?: string
+  class?: string
+  id?: string
+}
+
+const { message = 'No articles found.', class: className, id } = Astro.props
+---
+
+<div
+  id={id}
+  class:list={[
+    'flex flex-col items-center py-24 text-zinc-500 dark:text-zinc-400',
+    className,
+  ]}
+>
+  <div class="empty-state-float">
+    <svg
+      width="150"
+      height="150"
+      viewBox="0 0 100 100"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      class="mb-10"
+    >
+      <rect
+        x="20"
+        y="40"
+        width="60"
+        height="40"
+        rx="4"
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+      />
+      <path
+        d="M20 40 L10 30 L40 30 L60 40"
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+        class="empty-state-lid-left"
+      />
+      <path
+        d="M80 40 L90 30 L60 30 L40 40"
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+        class="empty-state-lid-right"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="2"
+        fill="currentColor"
+        class="empty-state-spark empty-state-spark-1"
+      />
+      <circle
+        cx="45"
+        cy="55"
+        r="1.5"
+        fill="currentColor"
+        class="empty-state-spark empty-state-spark-2"
+      />
+      <circle
+        cx="55"
+        cy="55"
+        r="1.5"
+        fill="currentColor"
+        class="empty-state-spark empty-state-spark-3"
+      />
+    </svg>
+  </div>
+  <p class="text-lg">{message}</p>
+</div>

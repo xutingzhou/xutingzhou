@@ -1,0 +1,383 @@
+---
+import { Image } from 'astro:assets'
+import { links } from '@/constant/navLinks'
+import avatarImage from '@/images/avatar.jpg'
+import Container from './Container.astro'
+import Icon from './Icon.astro'
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
+const isHomePage = pathname === '/'
+---
+
+<header
+  data-site-header
+  data-home={isHomePage ? 'true' : 'false'}
+  class="pointer-events-none relative z-50 flex flex-none flex-col"
+  style="height: var(--header-height); margin-bottom: var(--header-mb);"
+>
+  {
+    isHomePage && (
+      <>
+        <div
+          data-avatar-ref
+          class="order-last mt-[calc(--spacing(16)-(--spacing(3)))]"
+        />
+        <Container
+          class="top-0 order-last -mb-3 pt-3"
+          style="position: var(--header-position);"
+        >
+          <div
+            class="top-(--avatar-top,--spacing(3)) w-full"
+            style="position: var(--header-inner-position);"
+          >
+            <div class="relative">
+              <div
+                class="absolute top-3 left-0 h-10 w-10 origin-left rounded-full bg-white/90 p-0.5 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur-sm transition-opacity dark:bg-zinc-800/90 dark:ring-white/10"
+                style="opacity: var(--avatar-border-opacity, 0); transform: var(--avatar-border-transform);"
+              />
+              <a
+                href="/"
+                aria-label="Home"
+                class="pointer-events-auto block h-16 w-16 origin-left"
+                style="transform: var(--avatar-image-transform);"
+              >
+                <Image
+                  src={avatarImage}
+                  alt=""
+                  width={128}
+                  height={128}
+                  loading="eager"
+                  class="h-16 w-16 rounded-full bg-zinc-100 object-cover dark:bg-zinc-800"
+                />
+              </a>
+            </div>
+          </div>
+        </Container>
+      </>
+    )
+  }
+
+  <div
+    data-header-ref
+    class="top-0 z-10 h-16 pt-6"
+    style="position: var(--header-position);"
+  >
+    <Container
+      class="top-(--header-top,--spacing(6)) w-full"
+      style="position: var(--header-inner-position);"
+    >
+      <div class="relative flex gap-4">
+        <div class="flex flex-1">
+          {
+            !isHomePage && (
+              <div class="h-10 w-10 rounded-full bg-white/90 p-0.5 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur-sm dark:bg-zinc-800/90 dark:ring-white/10">
+                <a href="/" aria-label="Home" class="pointer-events-auto block">
+                  <Image
+                    src={avatarImage}
+                    alt=""
+                    width={72}
+                    height={72}
+                    loading="eager"
+                    class="h-9 w-9 rounded-full bg-zinc-100 object-cover dark:bg-zinc-800"
+                  />
+                </a>
+              </div>
+            )
+          }
+        </div>
+
+        <div class="flex flex-1 justify-end md:justify-center">
+          <div class="pointer-events-auto md:hidden">
+            <button
+              type="button"
+              command="show-modal"
+              commandfor="mobile-nav-dialog"
+              class="group flex items-center rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-zinc-800 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur-sm dark:bg-zinc-800/90 dark:text-zinc-200 dark:ring-white/10 dark:hover:ring-white/20"
+            >
+              Menu
+              <Icon
+                name="caret-down"
+                class="ml-3 h-auto w-2 stroke-zinc-500 group-hover:stroke-zinc-700 dark:group-hover:stroke-zinc-400"
+              />
+            </button>
+          </div>
+
+          <nav aria-label="Primary" class="pointer-events-auto hidden md:block">
+            <ul
+              class="flex rounded-full bg-white/90 px-3 text-sm font-medium text-zinc-800 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur-sm dark:bg-zinc-800/90 dark:text-zinc-200 dark:ring-white/10"
+            >
+              {
+                links.map((link) => {
+                  const isActive =
+                    pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`)
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        aria-current={isActive ? 'page' : undefined}
+                        class:list={[
+                          'relative block px-3 py-2 transition',
+                          isActive
+                            ? 'text-teal-500 dark:text-teal-400'
+                            : 'hover:text-teal-500 dark:hover:text-teal-400',
+                        ]}
+                      >
+                        {link.title}
+                        {isActive && (
+                          <span class="absolute inset-x-1 -bottom-px h-px bg-linear-to-r from-teal-500/0 via-teal-500/40 to-teal-500/0 dark:from-teal-400/0 dark:via-teal-400/40 dark:to-teal-400/0" />
+                        )}
+                      </a>
+                    </li>
+                  )
+                })
+              }
+            </ul>
+          </nav>
+        </div>
+
+        <div class="flex justify-end md:flex-1">
+          <div class="pointer-events-auto">
+            <button
+              type="button"
+              data-theme-toggle
+              aria-label="Toggle theme"
+              class="group rounded-full bg-white/90 px-3 py-2 shadow-lg ring-1 shadow-zinc-800/5 ring-zinc-900/5 backdrop-blur-sm transition dark:bg-zinc-800/90 dark:ring-white/10 dark:hover:ring-white/20"
+            >
+              <Icon
+                name="sun"
+                class="h-6 w-6 fill-zinc-100 stroke-zinc-500 transition group-hover:fill-zinc-200 group-hover:stroke-zinc-700 dark:hidden [@media(prefers-color-scheme:dark)]:fill-teal-50 [@media(prefers-color-scheme:dark)]:stroke-teal-500 [@media(prefers-color-scheme:dark)]:group-hover:fill-teal-50 [@media(prefers-color-scheme:dark)]:group-hover:stroke-teal-600"
+              />
+              <Icon
+                name="moon"
+                class="hidden h-6 w-6 fill-zinc-700 stroke-zinc-500 transition not-[@media_(prefers-color-scheme:dark)]:fill-teal-400/10 not-[@media_(prefers-color-scheme:dark)]:stroke-teal-500 dark:block [@media(prefers-color-scheme:dark)]:group-hover:stroke-zinc-400"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </div>
+</header>
+
+{
+  isHomePage && (
+    <div class="flex-none" style="height: var(--content-offset);" />
+  )
+}
+
+<dialog
+  id="mobile-nav-dialog"
+  closedby="any"
+  aria-labelledby="mobile-nav-title"
+  class="fixed inset-x-4 top-8 mx-auto mt-0 w-[calc(100%-2rem)] max-w-lg rounded-3xl bg-white p-8 ring-1 ring-zinc-900/5 backdrop:bg-zinc-800/40 backdrop:backdrop-blur-xs dark:bg-zinc-900 dark:ring-zinc-800 dark:backdrop:bg-black/80"
+>
+  <div class="flex flex-row-reverse items-center justify-between">
+    <button
+      type="button"
+      command="close"
+      commandfor="mobile-nav-dialog"
+      aria-label="Close menu"
+      autofocus
+      class="-m-1 p-1 text-zinc-500 dark:text-zinc-400"
+    >
+      <Icon name="close" class="h-6 w-6" />
+    </button>
+    <h1
+      id="mobile-nav-title"
+      class="text-sm font-medium text-zinc-600 dark:text-zinc-400"
+    >
+      Navigation
+    </h1>
+  </div>
+  <nav aria-label="Mobile" class="mt-6">
+    <ul
+      class="-my-2 divide-y divide-zinc-100 text-base text-zinc-800 dark:divide-zinc-100/5 dark:text-zinc-300"
+    >
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} class="block py-2">
+              {link.title}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  // Conditionally load invokers polyfill only when native command/commandfor is unavailable
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    import('invokers-polyfill')
+  }
+
+  // Fallback for closedby="any" light-dismiss in browsers without HTMLDialogElement.prototype.closedBy
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e: PointerEvent, dialog: HTMLDialogElement) => {
+      const r = dialog.getBoundingClientRect()
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+    }
+    for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+      'dialog[closedby="any"]',
+    )) {
+      let pressedOutside = false
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e, dialog)
+      })
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e, dialog)) dialog.close()
+      })
+    }
+  }
+
+  // Theme toggle & system sync
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')
+  const darkMedia = window.matchMedia('(prefers-color-scheme: dark)')
+
+  function applyTheme(dark: boolean) {
+    document.documentElement.classList.toggle('dark', dark)
+    document.documentElement.classList.toggle('light', !dark)
+    if (toggleBtn) {
+      toggleBtn.setAttribute(
+        'aria-label',
+        dark ? 'Switch to light theme' : 'Switch to dark theme',
+      )
+    }
+  }
+
+  if (toggleBtn) {
+    applyTheme(document.documentElement.classList.contains('dark'))
+    toggleBtn.addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark')
+      const systemDark = darkMedia.matches
+      if (nextDark === systemDark) {
+        localStorage.removeItem('theme')
+      } else {
+        localStorage.setItem('theme', nextDark ? 'dark' : 'light')
+      }
+      applyTheme(nextDark)
+    })
+  }
+
+  darkMedia.addEventListener('change', (e) => {
+    const stored = localStorage.getItem('theme')
+    if (!stored || stored === (e.matches ? 'dark' : 'light')) {
+      localStorage.removeItem('theme')
+      applyTheme(e.matches)
+    }
+  })
+
+  // Spotlight sticky header & avatar scroll animation (rAF throttled)
+  const headerEl = document.querySelector<HTMLElement>('[data-site-header]')
+  const headerRef = document.querySelector<HTMLElement>('[data-header-ref]')
+  const avatarRef = document.querySelector<HTMLElement>('[data-avatar-ref]')
+
+  if (headerEl && headerRef) {
+    const isHomePage = headerEl.dataset.home === 'true'
+    const downDelay = avatarRef?.offsetTop ?? 0
+    const upDelay = 64
+    let isInitial = true
+    let rafId = 0
+
+    const clamp = (n: number, a: number, b: number) =>
+      Math.min(Math.max(n, Math.min(a, b)), Math.max(a, b))
+    const setProp = (prop: string, val: string) =>
+      document.documentElement.style.setProperty(prop, val)
+    const removeProp = (prop: string) =>
+      document.documentElement.style.removeProperty(prop)
+
+    function updateHeaderStyles() {
+      if (!headerRef) return
+      const { top, height } = headerRef.getBoundingClientRect()
+      const scrollY = clamp(
+        window.scrollY,
+        0,
+        Math.max(0, document.body.scrollHeight - window.innerHeight),
+      )
+
+      if (isInitial) {
+        setProp('--header-position', 'sticky')
+      }
+      setProp('--content-offset', `${downDelay}px`)
+
+      if (isInitial || scrollY < downDelay) {
+        setProp('--header-height', `${downDelay + height}px`)
+        setProp('--header-mb', `${-downDelay}px`)
+      } else if (top + height < -upDelay) {
+        const offset = Math.max(height, scrollY - upDelay)
+        setProp('--header-height', `${offset}px`)
+        setProp('--header-mb', `${height - offset}px`)
+      } else if (top === 0) {
+        setProp('--header-height', `${scrollY + height}px`)
+        setProp('--header-mb', `${-scrollY}px`)
+      }
+
+      if (top === 0 && scrollY > 0 && scrollY >= downDelay) {
+        setProp('--header-inner-position', 'fixed')
+        removeProp('--header-top')
+        removeProp('--avatar-top')
+      } else {
+        removeProp('--header-inner-position')
+        setProp('--header-top', '0px')
+        setProp('--avatar-top', '0px')
+      }
+    }
+
+    function updateAvatarStyles() {
+      if (!isHomePage || downDelay === 0) return
+      const fromScale = 1
+      const toScale = 36 / 64
+      const fromX = 0
+      const toX = 2 / 16
+
+      const scrollY = downDelay - window.scrollY
+      const scale = clamp(
+        (scrollY * (fromScale - toScale)) / downDelay + toScale,
+        fromScale,
+        toScale,
+      )
+      const x = clamp(
+        (scrollY * (fromX - toX)) / downDelay + toX,
+        fromX,
+        toX,
+      )
+
+      setProp(
+        '--avatar-image-transform',
+        `translate3d(${x}rem, 0, 0) scale(${scale})`,
+      )
+
+      const borderScale = 1 / (toScale / scale)
+      const borderX = (-toX + x) * borderScale
+      setProp(
+        '--avatar-border-transform',
+        `translate3d(${borderX}rem, 0, 0) scale(${borderScale})`,
+      )
+      setProp('--avatar-border-opacity', scale === toScale ? '1' : '0')
+    }
+
+    function updateStyles() {
+      rafId = 0
+      updateHeaderStyles()
+      updateAvatarStyles()
+      isInitial = false
+    }
+
+    function scheduleUpdate() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateStyles)
+      }
+    }
+
+    updateStyles()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+  }
+</script>

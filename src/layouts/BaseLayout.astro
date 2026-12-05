@@ -1,0 +1,238 @@
+---
+import Footer from '@/components/Footer.astro'
+import Header from '@/components/Header.astro'
+import {
+  SITE_AUTHOR,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE_DEFAULT,
+  SITE_URL,
+  absoluteUrl,
+} from '@/lib/site'
+import '@/styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+  canonicalPath?: string
+  ogType?: 'website' | 'article' | 'profile'
+  publishedTime?: string
+  authors?: string[]
+  tags?: string[]
+  keywords?: string[]
+  robots?: string
+  jsonLd?: Record<string, unknown>
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  authors = [SITE_AUTHOR.name],
+  tags = [],
+  keywords,
+  robots = 'index, follow',
+  jsonLd,
+} = Astro.props
+
+const pageTitle = title ? `${title} - ${SITE_NAME}` : SITE_TITLE_DEFAULT
+const canonicalUrl = absoluteUrl(
+  canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, ''),
+)
+const ogImageUrl = absoluteUrl('/opengraph-image.png')
+const metaKeywords = keywords ??
+  (tags.length > 0
+    ? tags
+    : [
+        '许汀洲',
+        'Jimmy Xu',
+        'Xu’s Blog',
+        '软件开发',
+        '前端开发',
+        'Astro',
+        'React',
+        'Hono',
+        'Electron',
+        '技术博客',
+      ])
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'zh-CN',
+      publisher: { '@id': `${SITE_URL}/#person` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/search?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: SITE_AUTHOR.name,
+      alternateName: SITE_AUTHOR.alternateName,
+      url: SITE_URL,
+      email: `mailto:${SITE_AUTHOR.email}`,
+      jobTitle: 'Software Developer',
+      sameAs: [
+        `https://x.com/${SITE_AUTHOR.twitter.replace('@', '')}`,
+        SITE_AUTHOR.github,
+        SITE_AUTHOR.instagram,
+        SITE_AUTHOR.kofi,
+      ],
+    },
+  ],
+}
+
+const speculationRules = {
+  prefetch: [
+    {
+      tag: 'blog-moderate-prefetch',
+      where: {
+        and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/thank-you' } },
+          { not: { href_matches: '/thank-you/*' } },
+          { not: { href_matches: '/feed.xml' } },
+          { not: { href_matches: '/sitemap.xml' } },
+          { not: { href_matches: '/robots.txt' } },
+          { not: { href_matches: '/search-index.json' } },
+          { not: { href_matches: '/opengraph-image.png' } },
+          { not: { selector_matches: '[rel~=nofollow]' } },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+}
+
+const safeJson = (obj: Record<string, unknown>) =>
+  JSON.stringify(obj).replace(/</g, '\\u003c')
+---
+
+<!doctype html>
+<html lang="zh-CN" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={metaKeywords.join(', ')} />
+    <meta name="author" content={authors.join(', ')} />
+    <meta name="robots" content={robots} />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fafafa"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#000000"
+    />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE_NAME} RSS Feed`}
+      href={absoluteUrl('/feed.xml')}
+    />
+    <link
+      rel="preload"
+      href="/fonts/DepartureMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {
+      ogType === 'article' && publishedTime && (
+        <>
+          <meta property="article:published_time" content={publishedTime} />
+          <meta property="article:modified_time" content={publishedTime} />
+        </>
+      )
+    }
+    {
+      ogType === 'article' &&
+        authors.map((author) => (
+          <meta property="article:author" content={author} />
+        ))
+    }
+    {
+      ogType === 'article' &&
+        tags.map((tag) => <meta property="article:tag" content={tag} />)
+    }
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:creator" content={SITE_AUTHOR.twitter} />
+
+    <!-- Prevent dark-mode FOUC & sync native color-scheme -->
+    <script is:inline>
+      ;(function () {
+        const stored = localStorage.getItem('theme')
+        const systemDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches
+        const isDark = stored ? stored === 'dark' : systemDark
+        const root = document.documentElement
+        root.classList.toggle('dark', isDark)
+        root.classList.toggle('light', !isDark)
+      })()
+    </script>
+
+    <script type="application/ld+json" set:html={safeJson(websiteJsonLd)} />
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={safeJson(jsonLd)} />
+      )
+    }
+    <script type="speculationrules" set:html={safeJson(speculationRules)} />
+  </head>
+  <body class="flex h-full bg-zinc-50 dark:bg-black">
+    <a href="#main-content" class="skip-link">跳到正文</a>
+    <div class="flex w-full">
+      <div class="fixed inset-0 flex justify-center sm:px-8">
+        <div class="flex w-full max-w-7xl lg:px-8">
+          <div
+            class="w-full bg-white ring-1 ring-zinc-100 dark:bg-zinc-900 dark:ring-zinc-300/20"
+          >
+          </div>
+        </div>
+      </div>
+      <div class="relative flex w-full flex-col">
+        <Header />
+        <main id="main-content" tabindex="-1" class="flex-auto outline-none">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  </body>
+</html>

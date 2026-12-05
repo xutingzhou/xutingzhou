@@ -1,0 +1,174 @@
+---
+import EmptyState from '@/components/EmptyState.astro'
+import SimpleLayout from '@/layouts/SimpleLayout.astro'
+---
+
+<SimpleLayout
+  title="Search"
+  heading="搜索"
+  intro="搜索关键字：文章标题、描述和标签。"
+  description="搜索 Xu’s Blog 上的技术文章与生活记录。"
+  canonicalPath="/search"
+  robots="noindex, follow"
+>
+  <div
+    class="flex max-w-3xl flex-col space-y-16 md:border-l md:border-zinc-100 md:pl-6 md:dark:border-zinc-700/40"
+  >
+    <search>
+      <label for="blog-search-input" class="sr-only">搜索文章内容</label>
+      <input
+        id="blog-search-input"
+        type="search"
+        name="q"
+        placeholder="搜索内容..."
+        autocomplete="off"
+        class="w-full appearance-none rounded-[calc(var(--radius-md)-1px)] bg-white px-3 py-[calc(--spacing(2)-1px)] shadow-md shadow-zinc-800/5 outline outline-zinc-900/10 placeholder:text-zinc-400 focus:ring-4 focus:ring-teal-500/10 focus:outline-teal-500 sm:text-sm dark:bg-zinc-700/15 dark:text-zinc-200 dark:outline-zinc-700 dark:placeholder:text-zinc-500 dark:focus:ring-teal-400/10 dark:focus:outline-teal-400"
+      />
+    </search>
+
+    <p id="search-status" aria-live="polite" aria-atomic="true" class="sr-only"></p>
+    <div id="search-results" class="flex flex-col space-y-16"></div>
+    <EmptyState id="search-empty" class="hidden" />
+  </div>
+</SimpleLayout>
+
+<script>
+  import Fuse from 'fuse.js'
+
+  interface SearchItem {
+    title: string
+    description: string
+    date: string
+    formattedDate: string
+    href: string
+    tags: string[]
+  }
+
+  const input = document.getElementById('blog-search-input') as HTMLInputElement | null
+  const resultsEl = document.getElementById('search-results')
+  const emptyEl = document.getElementById('search-empty')
+  const statusEl = document.getElementById('search-status')
+  let announceTimer = 0
+
+  let fusePromise: Promise<Fuse<SearchItem>> | null = null
+
+  function getFuse() {
+    if (!fusePromise) {
+      fusePromise = fetch('/search-index.json')
+        .then((res) => res.json() as Promise<SearchItem[]>)
+        .then(
+          (docs) =>
+            new Fuse(docs, {
+              keys: [
+                { name: 'title', weight: 0.5 },
+                { name: 'tags', weight: 0.3 },
+                { name: 'description', weight: 0.2 },
+              ],
+              threshold: 0.35,
+              ignoreLocation: true,
+            }),
+        )
+    }
+    return fusePromise
+  }
+
+  function createArticleCard(item: SearchItem): HTMLElement {
+    const article = document.createElement('article')
+    article.className = 'md:grid md:grid-cols-4 md:items-baseline'
+
+    const card = document.createElement('div')
+    card.className = 'group relative flex flex-col items-start md:col-span-3'
+
+    const h2 = document.createElement('h2')
+    h2.className =
+      'text-base font-semibold tracking-tight text-zinc-800 dark:text-zinc-100'
+
+    const hoverBg = document.createElement('div')
+    hoverBg.className =
+      'absolute -inset-x-4 -inset-y-6 z-0 scale-95 bg-zinc-50 opacity-0 transition group-hover:scale-100 group-hover:opacity-100 sm:-inset-x-6 sm:rounded-2xl dark:bg-zinc-800/50'
+
+    const link = document.createElement('a')
+    link.href = item.href
+
+    const hitArea = document.createElement('span')
+    hitArea.className =
+      'absolute -inset-x-4 -inset-y-6 z-20 sm:-inset-x-6 sm:rounded-2xl'
+
+    const titleSpan = document.createElement('span')
+    titleSpan.className = 'relative z-10'
+    titleSpan.textContent = item.title
+
+    link.append(hitArea, titleSpan)
+    h2.append(hoverBg, link)
+
+    const mobileTime = document.createElement('time')
+    mobileTime.dateTime = item.date
+    mobileTime.className =
+      'relative z-10 order-first mb-3 flex items-center pl-3.5 text-sm text-zinc-400 md:hidden dark:text-zinc-500'
+    mobileTime.textContent = item.formattedDate
+
+    const desc = document.createElement('p')
+    desc.className =
+      'relative z-10 mt-2 text-sm text-zinc-600 dark:text-zinc-400'
+    desc.textContent = item.description
+
+    const cta = document.createElement('div')
+    cta.setAttribute('aria-hidden', 'true')
+    cta.className =
+      'relative z-10 mt-4 flex items-center text-sm font-medium text-teal-500'
+    cta.textContent = 'Read →'
+
+    card.append(h2, mobileTime, desc, cta)
+
+    const desktopTime = document.createElement('time')
+    desktopTime.dateTime = item.date
+    desktopTime.className =
+      'relative z-10 order-first mt-1 mb-3 flex items-center text-sm text-zinc-400 max-md:hidden dark:text-zinc-500'
+    desktopTime.textContent = item.formattedDate
+
+    article.append(card, desktopTime)
+    return article
+  }
+
+  async function runSearch(query: string) {
+    if (!resultsEl || !emptyEl) return
+    const trimmed = query.trim()
+    resultsEl.innerHTML = ''
+    window.clearTimeout(announceTimer)
+    if (!trimmed) {
+      emptyEl.classList.add('hidden')
+      if (statusEl) statusEl.textContent = ''
+      return
+    }
+    const fuse = await getFuse()
+    const matches = fuse.search(trimmed).map((r) => r.item)
+    if (matches.length === 0) {
+      emptyEl.classList.remove('hidden')
+      announceTimer = window.setTimeout(() => {
+        if (statusEl) statusEl.textContent = '未找到相关文章'
+      }, 300)
+      return
+    }
+    emptyEl.classList.add('hidden')
+    const frag = document.createDocumentFragment()
+    for (const item of matches) {
+      frag.appendChild(createArticleCard(item))
+    }
+    resultsEl.appendChild(frag)
+    announceTimer = window.setTimeout(() => {
+      if (statusEl) statusEl.textContent = `找到 ${matches.length} 篇相关文章`
+    }, 300)
+  }
+
+  if (input) {
+    const initialQ = new URLSearchParams(window.location.search).get('q') || ''
+    if (initialQ) {
+      input.value = initialQ
+      runSearch(initialQ)
+    }
+
+    input.addEventListener('input', () => {
+      runSearch(input.value)
+    })
+  }
+</script>

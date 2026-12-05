@@ -1,0 +1,70 @@
+---
+import { Picture } from 'astro:assets'
+import Container from '@/components/Container.astro'
+import SocialLink from '@/components/SocialLink.astro'
+import { socialLinks } from '@/constant/socialLinks'
+import portraitImage from '@/images/portrait.jpg'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="About"
+  description="我是许汀洲（Jimmy Xu），一名热爱生活的软件开发者。在这里记录技术成长、迸发的创意以及生活中的点滴时刻。"
+  canonicalPath="/about"
+  ogType="profile"
+>
+  <Container class="mt-16 sm:mt-32">
+    <div
+      class="grid grid-cols-1 gap-y-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-y-12"
+    >
+      <div class="lg:pl-20">
+        <div class="max-w-xs px-2.5 lg:max-w-none">
+          <Picture
+            src={portraitImage}
+            formats={['avif', 'webp']}
+            widths={[320, 512, 768]}
+            sizes="(min-width: 1024px) 32rem, 20rem"
+            alt="许汀洲（Jimmy Xu）的个人照片"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-square rotate-3 rounded-2xl bg-zinc-100 object-cover dark:bg-zinc-800"
+          />
+        </div>
+      </div>
+
+      <div class="lg:order-first lg:row-span-2">
+        <h1
+          class="text-4xl font-bold tracking-tight text-zinc-800 sm:text-5xl dark:text-zinc-100"
+        >
+          我是许汀洲，一个热爱生活的软件开发者。
+        </h1>
+        <div class="mt-6 space-y-7 text-base text-zinc-600 dark:text-zinc-400">
+          <p>
+            在这里，我会记录技术上的成长，记录迸发的创意，也记录生活中的时刻。就是想起记录啥就记录啥，没什么特别的主题。
+          </p>
+          <p>
+            也许是想记录一下努力的过程。为什么而努力。努力不是为了证明自己有多优秀，而是在意外和不可控的因素来临时，那些平常所努力积淀的涵养和能力，可以成为抗衡一切风雨的底气。之所以努力，是为了尽可能的把命运拽在自己手里，而不是被动的困在父辈的阶层里动弹不得；是为了当自己遇到喜欢的人和事的时候，除了一片真心，还有拿得出手的东西。
+          </p>
+          <p>祝我们多赚钱，少生气，常开心，睡好觉，少焦虑。</p>
+        </div>
+      </div>
+
+      <div class="lg:pl-20">
+        <ul>
+          {
+            socialLinks.map((item, index) => (
+              <li class:list={['flex', index > 0 && 'mt-4']}>
+                <SocialLink
+                  href={item.href}
+                  icon={item.icon}
+                  label={item.name}
+                  withText
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Container>
+</BaseLayout>

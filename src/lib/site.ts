@@ -1,5 +1,6 @@
-const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://www.xutingzhou.me'
+const rawSiteUrl = (
+  import.meta.env.PUBLIC_SITE_URL || 'https://www.xutingzhou.me'
+).trim()
 
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, '')
 export const SITE_NAME = 'Xu’s Blog'

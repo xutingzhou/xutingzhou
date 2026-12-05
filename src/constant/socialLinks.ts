@@ -1,31 +1,31 @@
-import {
-  CoffeeIcon,
-  GithubLogoIcon,
-  InstagramLogoIcon,
-  MailboxIcon,
-  XLogoIcon,
-} from '@phosphor-icons/react/ssr'
+export type SocialIconName = 'x' | 'instagram' | 'github' | 'coffee' | 'mail'
 
-export const socialLinks = [
-  { name: 'Follow on X', href: 'https://x.com/tingzhouxu', icon: XLogoIcon },
+export interface SocialLinkItem {
+  name: string
+  href: string
+  icon: SocialIconName
+}
+
+export const socialLinks: SocialLinkItem[] = [
+  { name: 'Follow on X', href: 'https://x.com/tingzhouxu', icon: 'x' },
   {
     name: 'Follow on Instagram',
     href: 'https://www.instagram.com/xutingzhou_/',
-    icon: InstagramLogoIcon,
+    icon: 'instagram',
   },
   {
     name: 'Follow on GitHub',
     href: 'https://github.com/xutingzhou',
-    icon: GithubLogoIcon,
+    icon: 'github',
   },
   {
     name: 'Support on ko-fi',
     href: 'https://ko-fi.com/xutingzhou',
-    icon: CoffeeIcon,
+    icon: 'coffee',
   },
   {
     name: 'hi@xutingzhou.me',
     href: 'mailto:hi@xutingzhou.me',
-    icon: MailboxIcon,
+    icon: 'mail',
   },
 ]

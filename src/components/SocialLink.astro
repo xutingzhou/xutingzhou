@@ -1,0 +1,49 @@
+---
+import type { SocialIconName } from '@/constant/socialLinks'
+import Icon from './Icon.astro'
+
+interface Props {
+  href: string
+  icon: SocialIconName
+  label: string
+  withText?: boolean
+}
+
+const { href, icon, label, withText = false } = Astro.props
+const isExternal = href.startsWith('http')
+---
+
+{
+  withText ? (
+    <a
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      class="group flex items-center text-sm font-medium text-zinc-800 transition hover:text-teal-500 dark:text-zinc-200 dark:hover:text-teal-500"
+    >
+      <Icon
+        name={icon}
+        class="h-6 w-6 flex-none text-zinc-500 transition group-hover:text-teal-500 dark:text-zinc-400"
+      />
+      <span class="ml-4">{label}</span>
+    </a>
+  ) : (
+    <div class="group relative inline-block">
+      <a
+        href={href}
+        aria-label={label}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+        class="-m-1 inline-block p-1 text-zinc-500 transition hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+      >
+        <Icon name={icon} class="h-6 w-6" />
+      </a>
+      <div
+        role="tooltip"
+        class="pointer-events-none invisible absolute left-1/2 z-10 -translate-x-1/2 rounded bg-zinc-800 px-2 py-1 text-sm whitespace-nowrap text-white opacity-0 shadow-lg transition-all duration-200 ease-out group-focus-within:visible group-focus-within:-translate-y-0.5 group-focus-within:opacity-100 group-hover:visible group-hover:-translate-y-0.5 group-hover:opacity-100 dark:bg-zinc-100 dark:text-zinc-800"
+      >
+        {label}
+      </div>
+    </div>
+  )
+}

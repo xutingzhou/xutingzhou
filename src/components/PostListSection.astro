@@ -1,0 +1,192 @@
+---
+import ArticleListItem from '@/components/ArticleListItem.astro'
+import EmptyState from '@/components/EmptyState.astro'
+import Icon from '@/components/Icon.astro'
+import type { PostSummary } from '@/lib/content'
+
+interface Props {
+  posts: PostSummary[]
+  basePath: string
+  pageSize?: number
+}
+
+const { posts, basePath, pageSize = 10 } = Astro.props
+---
+
+<div
+  class="flex min-h-[60vh] flex-col"
+  data-post-list-root
+  data-base-path={basePath}
+  data-page-size={String(pageSize)}
+>
+  <div
+    data-active-tag-bar
+    class="mb-8 hidden items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400"
+  >
+    <span>当前标签:</span>
+    <span
+      data-active-tag-label
+      class="inline-flex items-center rounded-md bg-lime-400/20 px-2 py-0.5 text-xs font-medium text-lime-700 dark:bg-lime-400/10 dark:text-lime-300"
+    >
+    </span>
+    <a
+      href={basePath}
+      data-clear-tag
+      class="inline-flex items-center rounded-md bg-zinc-600/10 px-2 py-0.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-600/20 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10"
+    >
+      清除筛选
+    </a>
+  </div>
+
+  <div class="flex-1">
+    <div
+      data-post-container
+      class="flex max-w-3xl flex-col space-y-16 md:border-l md:border-zinc-100 md:pl-6 md:dark:border-zinc-700/40"
+    >
+      {posts.map((post) => <ArticleListItem post={post} variant="list" />)}
+      <EmptyState id="list-empty-state" class={posts.length > 0 ? 'hidden' : ''} />
+    </div>
+  </div>
+
+  <nav
+    data-pagination
+    aria-label="Pagination"
+    class="mt-16 hidden items-center justify-center gap-x-2"
+  >
+    <span class="grow basis-0">
+      <button
+        type="button"
+        data-prev-page
+        aria-label="Previous page"
+        class="inline-flex items-center gap-x-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-950/5 disabled:opacity-40 dark:text-white dark:hover:bg-white/10"
+      >
+        <Icon name="caret-left" class="h-4 w-4" />
+        Previous
+      </button>
+    </span>
+    <span data-page-numbers class="hidden items-baseline gap-x-2 sm:flex"></span>
+    <span class="flex grow basis-0 justify-end">
+      <button
+        type="button"
+        data-next-page
+        aria-label="Next page"
+        class="inline-flex items-center gap-x-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-950/5 disabled:opacity-40 dark:text-white dark:hover:bg-white/10"
+      >
+        Next
+        <Icon name="caret-right" class="h-4 w-4" />
+      </button>
+    </span>
+  </nav>
+</div>
+
+<script>
+  import { getPageNumbers } from '@/lib/getPageNumbers'
+  import { capitalize } from '@/lib/word'
+
+  const root = document.querySelector<HTMLElement>('[data-post-list-root]')
+  if (root) {
+    const basePath = root.dataset.basePath || '/articles'
+    const pageSize = Number(root.dataset.pageSize || '10')
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-post-item]'))
+    const emptyState = root.querySelector<HTMLElement>('#list-empty-state')
+    const tagBar = root.querySelector<HTMLElement>('[data-active-tag-bar]')
+    const tagLabel = root.querySelector<HTMLElement>('[data-active-tag-label]')
+    const pagination = root.querySelector<HTMLElement>('[data-pagination]')
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev-page]')
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next-page]')
+    const pageNumbersEl = root.querySelector<HTMLElement>('[data-page-numbers]')
+
+    function renderList() {
+      const params = new URLSearchParams(window.location.search)
+      const tag = params.get('tag')?.trim() || ''
+      const rawPage = Number(params.get('page'))
+
+      if (tag && tagBar && tagLabel) {
+        tagLabel.textContent = capitalize(tag)
+        tagBar.classList.remove('hidden')
+        tagBar.classList.add('flex')
+      } else if (tagBar) {
+        tagBar.classList.add('hidden')
+        tagBar.classList.remove('flex')
+      }
+
+      const normalizedTag = tag.toLowerCase()
+      const matched = items.filter((item) => {
+        if (!normalizedTag) return true
+        const itemTags = (item.dataset.tags || '').split('|').filter(Boolean)
+        return itemTags.includes(normalizedTag)
+      })
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / pageSize))
+      const currentPage =
+        Number.isFinite(rawPage) && rawPage >= 1
+          ? Math.min(Math.floor(rawPage), totalPages)
+          : 1
+
+      const start = (currentPage - 1) * pageSize
+      const end = start + pageSize
+      const visibleSet = new Set(matched.slice(start, end))
+
+      for (const item of items) {
+        item.classList.toggle('hidden', !visibleSet.has(item))
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', matched.length > 0)
+      }
+
+      if (pagination && prevBtn && nextBtn && pageNumbersEl) {
+        if (totalPages <= 1) {
+          pagination.classList.add('hidden')
+          pagination.classList.remove('flex')
+          return
+        }
+
+        pagination.classList.remove('hidden')
+        pagination.classList.add('flex')
+        prevBtn.disabled = currentPage <= 1
+        nextBtn.disabled = currentPage >= totalPages
+
+        prevBtn.onclick = () => goToPage(currentPage - 1, tag)
+        nextBtn.onclick = () => goToPage(currentPage + 1, tag)
+
+        pageNumbersEl.innerHTML = ''
+        for (const num of getPageNumbers(currentPage, totalPages)) {
+          if (typeof num === 'string') {
+            const gap = document.createElement('span')
+            gap.setAttribute('aria-hidden', 'true')
+            gap.className =
+              'w-9 text-center text-sm/6 font-semibold text-zinc-950 select-none dark:text-white'
+            gap.textContent = '…'
+            pageNumbersEl.appendChild(gap)
+          } else {
+            const btn = document.createElement('button')
+            btn.type = 'button'
+            const isCurrent = num === currentPage
+            btn.disabled = isCurrent
+            btn.setAttribute('aria-label', `Page ${num}`)
+            if (isCurrent) btn.setAttribute('aria-current', 'page')
+            btn.className = `relative min-w-9 rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-950/5 dark:text-white dark:hover:bg-white/10 ${isCurrent ? 'bg-zinc-950/5 dark:bg-white/10' : ''}`
+            btn.textContent = String(num)
+            btn.addEventListener('click', () => goToPage(num, tag))
+            pageNumbersEl.appendChild(btn)
+          }
+        }
+      }
+    }
+
+    function goToPage(page: number, tag: string) {
+      const params = new URLSearchParams()
+      if (tag) params.set('tag', tag)
+      if (page > 1) params.set('page', String(page))
+      const qs = params.toString()
+      const nextUrl = qs ? `${basePath}?${qs}` : basePath
+      window.history.pushState({}, '', nextUrl)
+      renderList()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    window.addEventListener('popstate', renderList)
+    renderList()
+  }
+</script>

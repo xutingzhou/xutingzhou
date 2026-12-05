@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets'
+import Icon from '@/components/Icon.astro'
+import eightXlStudio from '@/images/logos/8xlstudio.webp'
+import autoa from '@/images/logos/autoa.png'
+import lightops from '@/images/logos/lightops.png'
+import SimpleLayout from '@/layouts/SimpleLayout.astro'
+
+const projects = [
+  {
+    name: 'AutoA 凹凸阿',
+    description: '一个资源站',
+    link: {
+      href: 'https://www.wwwautoa.com',
+      label: 'wwwautoa.com',
+    },
+    logo: autoa,
+  },
+  {
+    name: '智慧路灯运维平台',
+    description: '让城市照明运维更简单、更智能',
+    link: {
+      href: 'https://www.hyxjz.cn/',
+      label: 'hyxjz.cn',
+    },
+    logo: lightops,
+  },
+  {
+    name: '8xl Studio 超大码工作室',
+    description: '准备中',
+    link: {
+      href: 'https://www.8xlstudio.com/',
+      label: '8xlstudio.com',
+    },
+    logo: eightXlStudio,
+  },
+]
+---
+
+<SimpleLayout
+  title="Projects"
+  heading="我的一些作品"
+  intro="Some do it out of interest, some for fun, and some for money."
+  description="开发与参与的个人作品与软件项目展示。"
+  canonicalPath="/projects"
+>
+  <ul class="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      projects.map((project) => (
+        <li class="group relative flex flex-col items-start">
+          <div class="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md ring-1 shadow-zinc-800/5 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
+            <Image
+              src={project.logo}
+              alt={`${project.name} logo`}
+              width={64}
+              height={64}
+              class="h-8 w-8 object-contain"
+            />
+          </div>
+          <h2 class="mt-6 text-base font-semibold text-zinc-800 dark:text-zinc-100">
+            <div class="absolute -inset-x-4 -inset-y-6 z-0 scale-95 bg-zinc-50 opacity-0 transition group-hover:scale-100 group-hover:opacity-100 sm:-inset-x-6 sm:rounded-2xl dark:bg-zinc-800/50" />
+            <a
+              href={project.link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="absolute -inset-x-4 -inset-y-6 z-20 sm:-inset-x-6 sm:rounded-2xl" />
+              <span class="relative z-10">{project.name}</span>
+            </a>
+          </h2>
+          <p class="relative z-10 mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+            {project.description}
+          </p>
+          <p class="relative z-10 mt-6 flex text-sm font-medium text-zinc-400 transition group-hover:text-teal-500 dark:text-zinc-200">
+            <Icon name="link" class="h-6 w-6 flex-none" />
+            <span class="ml-2">{project.link.label}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</SimpleLayout>
